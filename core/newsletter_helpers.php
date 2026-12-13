@@ -206,12 +206,21 @@ function newsletter_unsubscribe_id($connection, $subscriberId)
 
 const NEWSLETTER_COOKIE = 'inri_newsletter';
 
-/** Remembers in this browser that the visitor subscribed (hides the sign-up box). */
+/**
+ * Remembers for this login session that the visitor subscribed.
+ * No long-lived cookie: after logging out the sign-up box is shown empty again.
+ */
 function newsletter_remember_subscribed($email)
 {
     $_SESSION['newsletter_subscribed'] = (string) $email;
-    if (!headers_sent()) {
-        setcookie(NEWSLETTER_COOKIE, '1', time() + 60 * 60 * 24 * 365, '/', '', false, true);
+    newsletter_clear_old_cookie();
+}
+
+/** Removes the year-long cookie older versions of the site set. */
+function newsletter_clear_old_cookie()
+{
+    if (isset($_COOKIE[NEWSLETTER_COOKIE]) && !headers_sent()) {
+        setcookie(NEWSLETTER_COOKIE, '', time() - 3600, '/', '', false, true);
     }
 }
 
@@ -224,30 +233,33 @@ function newsletter_forget_subscribed()
 }
 
 /**
- * Whether to show "You're subscribed" instead of the sign-up box.
- * Signed-in customers: their account email is checked in the database.
- * Everyone else: this browser remembers that they signed up.
+ * True only for a signed-in customer whose own email is subscribed.
+ * Visitors who are not signed in always see the empty sign-up form.
  */
 function newsletter_visitor_is_subscribed($connection = null)
 {
-    if (!empty($_SESSION['newsletter_subscribed'])) {
-        return true;
+    newsletter_clear_old_cookie();
+    if (!is_logged_in() || empty($_SESSION['email'])) {
+        return false;
     }
-    if (is_logged_in() && !empty($_SESSION['email']) && $connection !== null) {
-        $email = newsletter_normalise_email($_SESSION['email']);
-        if ($email !== null) {
-            $find = $connection->prepare(
-                "SELECT 1 FROM inri_newsletter_subscribers WHERE email = ? AND status = 'subscribed' LIMIT 1"
-            );
-            $find->bind_param('s', $email);
-            $find->execute();
-            $find->bind_result($one);
-            $subscribed = (bool) $find->fetch();
-            $find->close();
-            return $subscribed;
-        }
+    $email = newsletter_normalise_email($_SESSION['email']);
+    if ($email === null) {
+        return false;
     }
-    return isset($_COOKIE[NEWSLETTER_COOKIE]) && $_COOKIE[NEWSLETTER_COOKIE] === '1';
+    if ($connection !== null) {
+        $find = $connection->prepare(
+            "SELECT 1 FROM inri_newsletter_subscribers WHERE email = ? AND status = 'subscribed' LIMIT 1"
+        );
+        $find->bind_param('s', $email);
+        $find->execute();
+        $find->bind_result($one);
+        $subscribed = (bool) $find->fetch();
+        $find->close();
+        return $subscribed;
+    }
+    // Database unavailable: trust only a subscription made for this same account in this session.
+    return isset($_SESSION['newsletter_subscribed'])
+        && newsletter_normalise_email($_SESSION['newsletter_subscribed']) === $email;
 }
 
 function newsletter_unsubscribe_url($token)
