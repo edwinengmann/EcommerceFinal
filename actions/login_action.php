@@ -1,10 +1,8 @@
+<?php
 // AI DECLARATION
 // My Contribution: 75%
 // AI Contribution: 25%
 
-
-
-<?php
 require_once __DIR__ . '/../core/cart_helpers.php';
 
 function login_redirect_with_message($message, $type = 'error')

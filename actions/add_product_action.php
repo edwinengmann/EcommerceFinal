@@ -1,9 +1,8 @@
+<?php
 // AI DECLARATION
 // My Contribution: 65%
 // AI Contribution: 35%
 
-
-<?php
 require_once __DIR__ . '/../core/admin_helpers.php';
 
 $destination = 'views/admin/product.php';

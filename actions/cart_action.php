@@ -1,9 +1,8 @@
+<?php
 // AI DECLARATION
 // My Contribution: 65%
 // AI Contribution: 35%
 
-
-<?php
 require_once __DIR__ . '/../core/cart_helpers.php';
 
 cart_require_login();

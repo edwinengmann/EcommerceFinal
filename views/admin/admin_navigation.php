@@ -1,10 +1,8 @@
+<?php
 // AI DECLARATION
 // My Contribution: 65%
 // AI Contribution: 35%
 
-
-
-<?php
 $adminSections = [
     'customers' => ['CUSTOMERS', 'views/admin/customers.php'],
     'products' => ['PRODUCTS', 'views/admin/product.php'],

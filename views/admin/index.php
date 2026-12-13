@@ -1,9 +1,8 @@
+<?php
 // AI DECLARATION
 // My Contribution: 65%
 // AI Contribution: 35%
 
-
-<?php
 require_once __DIR__ . '/../../core/core.php';
 require_once __DIR__ . '/../../core/paystack_helpers.php';
 require_admin();

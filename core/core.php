@@ -1,11 +1,8 @@
+<?php
 // AI DECLARATION
 // My Contribution: 65%
 // AI Contribution: 35%
 
-
-
-
-<?php
 
 
 

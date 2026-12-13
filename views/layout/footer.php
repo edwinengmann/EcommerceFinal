@@ -1,10 +1,8 @@
+<?php
 // AI DECLARATION
 // My Contribution: 65%
 // AI Contribution: 35%
-
-
-
-<footer class="site-footer">
+?><footer class="site-footer">
     <div class="footer-columns">
         <section class="footer-column" aria-labelledby="footer-services">
             <h2 id="footer-services">CLIENT SERVICES</h2>
