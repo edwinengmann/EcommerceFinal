@@ -2,7 +2,9 @@
 
 function save_store_image_upload($file, $directoryName)
 {
-    $directories = ['products', 'customers', 'gallery', 'newsletter'];
+    // Newsletter photos can also live inside folders the web server already owns,
+    // for hosts where PHP may not create new folders directly under images/.
+    $directories = ['products', 'customers', 'gallery', 'newsletter', 'gallery/newsletter', 'products/newsletter'];
     if (!in_array($directoryName, $directories, true)) {
         throw new InvalidArgumentException('The image destination is not valid.');
     }
@@ -36,9 +38,13 @@ function save_store_image_upload($file, $directoryName)
     }
 
     $relativeDirectory = 'images/' . $directoryName;
-    $uploadDirectory = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'images' . DIRECTORY_SEPARATOR . $directoryName;
-    if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0755, true) && !is_dir($uploadDirectory)) {
+    $uploadDirectory = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'images' . DIRECTORY_SEPARATOR
+        . str_replace('/', DIRECTORY_SEPARATOR, $directoryName);
+    if (!is_dir($uploadDirectory) && !@mkdir($uploadDirectory, 0755, true) && !is_dir($uploadDirectory)) {
         throw new RuntimeException('The image folder could not be created.');
+    }
+    if (!is_writable($uploadDirectory)) {
+        throw new RuntimeException('The image folder is not writable.');
     }
 
     $fileName = bin2hex(random_bytes(16)) . '.' . $extensions[$mimeType];

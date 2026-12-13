@@ -11,6 +11,7 @@
 require_once __DIR__ . '/core.php';
 require_once __DIR__ . '/mail_helpers.php';
 require_once __DIR__ . '/tracking_helpers.php';
+require_once __DIR__ . '/image_upload.php';
 
 const NEWSLETTER_BATCH_SIZE = 8;
 
@@ -349,7 +350,29 @@ const NEWSLETTER_MAX_IMAGES = 6;
 /** Only paths the uploader created are accepted (no outside links, no "../"). */
 function newsletter_valid_image_path($path)
 {
-    return is_string($path) && preg_match('~\Aimages/newsletter/[a-f0-9]{32}\.(jpg|png|webp)\z~', $path) === 1;
+    return is_string($path)
+        && preg_match('~\Aimages/(?:gallery/|products/)?newsletter/[a-f0-9]{32}\.(jpg|png|webp)\z~', $path) === 1;
+}
+
+/**
+ * Saves one newsletter photo. Tries images/newsletter first, then a "newsletter"
+ * folder inside images/gallery or images/products: those folders belong to the
+ * web server, so it can always create a folder there even when it may not create
+ * one directly under images/ (the cause of "could not be saved on the server").
+ */
+function newsletter_save_image_upload($upload)
+{
+    $lastError = null;
+    foreach (['newsletter', 'gallery/newsletter', 'products/newsletter'] as $directory) {
+        try {
+            return save_store_image_upload($upload, $directory);
+        } catch (InvalidArgumentException $badPhoto) {
+            throw $badPhoto; // Wrong type or too big: no other folder will help.
+        } catch (RuntimeException $folderProblem) {
+            $lastError = $folderProblem;
+        }
+    }
+    throw $lastError ?? new RuntimeException('The image could not be saved.');
 }
 
 function newsletter_decode_images($json)

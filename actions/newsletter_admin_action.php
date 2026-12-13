@@ -159,7 +159,7 @@ try {
         $savedUploads = [];
         try {
             foreach ($newUploads as $upload) {
-                $savedUploads[] = save_store_image_upload($upload, 'newsletter');
+                $savedUploads[] = newsletter_save_image_upload($upload);
             }
         } catch (Throwable $uploadException) {
             foreach ($savedUploads as $path) {
@@ -169,7 +169,7 @@ try {
                 throw new InvalidArgumentException('Photo problem: ' . $uploadException->getMessage() . ' Nothing was saved, please add the photos again.');
             }
             error_log('INRI newsletter photo upload failed: ' . $uploadException->getMessage());
-            throw new InvalidArgumentException('The photo could not be saved on the server (the images/newsletter folder may need write permission). Nothing was saved.');
+            throw new InvalidArgumentException('The photo could not be saved on the server (no image folder could be written to). Nothing was saved.');
         }
         $imagesJson = json_encode(array_merge($keptImages, $savedUploads));
 
