@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../core/gift_card_helpers.php';
 
 $back = app_url('views/gift_cards.php') . '#balance';
+require_login(app_url('views/gift_cards.php'));
 $result = static function ($text, $type) use ($back) {
     $_SESSION['gift_card_balance_result'] = ['text' => $text, 'type' => $type];
     redirect($back);

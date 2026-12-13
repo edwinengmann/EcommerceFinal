@@ -2,10 +2,8 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../core/gift_card_helpers.php';
 
-if (isset($_GET['signin']) && !is_logged_in()) {
-    // Sign in, then come straight back here to buy.
-    require_login(app_url('views/gift_cards.php'));
-}
+// Members only: sign in, then come straight back here.
+require_login(app_url('views/gift_cards.php'));
 
 $pageTitle = 'Gift cards — INRI';
 $bodyClass = 'interior-page gift-card-page';

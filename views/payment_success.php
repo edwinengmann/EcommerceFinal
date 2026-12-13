@@ -3,6 +3,9 @@ require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../core/tracking_helpers.php';
 require_once __DIR__ . '/../core/gift_card_helpers.php';
 
+// Members only: sign in, then come back to this exact page.
+require_login($_SERVER['REQUEST_URI'] ?? null);
+
 $pageTitle = 'Payment successful — INRI';
 $bodyClass = 'interior-page payment-result-page';
 $referenceInput = $_GET['reference'] ?? '';

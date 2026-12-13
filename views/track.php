@@ -2,6 +2,9 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../core/tracking_helpers.php';
 
+// Members only: sign in, then come back to this exact page.
+require_login($_SERVER['REQUEST_URI'] ?? null);
+
 $pageTitle = 'Track your order — INRI';
 $bodyClass = 'interior-page track-page';
 

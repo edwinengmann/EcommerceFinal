@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . '/../core/core.php';
 
+// Members only: sign in, then come back to this exact page.
+require_login($_SERVER['REQUEST_URI'] ?? null);
+
 $pageTitle = 'Payment status — INRI';
 $bodyClass = 'interior-page payment-result-page';
 $message = $_SESSION['payment_failure'] ?? '';

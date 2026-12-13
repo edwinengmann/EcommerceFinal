@@ -2,6 +2,9 @@
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../core/gift_card_helpers.php';
 
+// Members only: sign in, then come back to this exact page.
+require_login($_SERVER['REQUEST_URI'] ?? null);
+
 $pageTitle = 'Gift card ready — INRI';
 $bodyClass = 'interior-page payment-result-page';
 $reference = isset($_GET['reference']) && is_string($_GET['reference']) ? trim($_GET['reference']) : '';
