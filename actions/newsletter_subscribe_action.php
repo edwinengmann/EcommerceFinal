@@ -9,6 +9,12 @@ $finish = static function ($message, $type, $keepEmail = '') use ($returnUrl) {
     redirect($returnUrl);
 };
 
+// Members only: visitors must sign in before they can subscribe.
+// (The "Sign in to subscribe" button on the home page links here too.)
+if (!is_logged_in()) {
+    require_login(app_url('index.php'));
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     redirect($returnUrl);
 }

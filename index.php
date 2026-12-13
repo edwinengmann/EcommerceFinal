@@ -54,6 +54,9 @@ include __DIR__ . '/views/layout/header.php';
                     <strong>YOU'RE SUBSCRIBED</strong>
                     <p>You'll be the first to hear about new collections, pop-ups and offers.</p>
                 </div>
+            <?php elseif (!is_logged_in()): ?>
+                <a class="newsletter-signin" href="<?php echo htmlspecialchars(app_url('actions/newsletter_subscribe_action.php'), ENT_QUOTES, 'UTF-8'); ?>">SIGN IN TO SUBSCRIBE</a>
+                <p class="newsletter-consent">You need an INRI account to join the newsletter.</p>
             <?php else: ?>
                 <form class="newsletter-form" method="post" action="<?php echo htmlspecialchars(app_url('actions/newsletter_subscribe_action.php'), ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['newsletter_csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">

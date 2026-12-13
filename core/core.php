@@ -153,6 +153,7 @@ function auth_safe_local_return_url($target)
     $relativePath = $appPath === '/' ? $decodedPath : substr($decodedPath, strlen($appPath));
     if (in_array($relativePath, [
         '/views/login.php',
+        '/logout.php',
         '/views/reset_password.php',
         '/actions/login_action.php',
         '/actions/register_action.php',
@@ -261,8 +262,22 @@ function require_login($returnTo = null)
             unset($_SESSION['auth_return_to']);
         }
 
-        $_SESSION['auth_message'] = 'Please sign in or create an account to continue.';
-        $_SESSION['auth_message_type'] = 'error';
+        // Links from order emails carry the customer's email: fill it in on the sign-in form.
+        if (isset($safeReturnTo) && $safeReturnTo !== null) {
+            parse_str((string) parse_url($safeReturnTo, PHP_URL_QUERY), $returnQuery);
+            if (
+                isset($returnQuery['email'])
+                && is_string($returnQuery['email'])
+                && filter_var($returnQuery['email'], FILTER_VALIDATE_EMAIL)
+            ) {
+                $_SESSION['login_email'] = substr($returnQuery['email'], 0, 191);
+            }
+        }
+
+        if (empty($_SESSION['auth_message'])) {
+            $_SESSION['auth_message'] = 'Please sign in or create an account to continue.';
+            $_SESSION['auth_message_type'] = 'error';
+        }
         redirect(auth_login_url());
     }
 }

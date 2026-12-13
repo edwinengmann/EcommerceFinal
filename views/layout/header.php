@@ -44,8 +44,11 @@ $searchUrl = app_url('views/search_results.php');
         }
         $tabClaim = !empty($_SESSION['tab_claim']);
         unset($_SESSION['tab_claim']);
-        // A tab that was not signed into signs out and lands on the homepage.
-        $tabReauthUrl = app_url('logout.php');
+        // A tab that was not signed into (e.g. a link opened from an email) signs out,
+        // then goes to sign in and comes straight back to the page it was opening.
+        $tabReturnTo = auth_current_request_url();
+        $tabReauthUrl = app_url('logout.php')
+            . ($tabReturnTo === null ? '' : '?' . http_build_query(['return' => $tabReturnTo]));
         $tabJson = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
         ?>
         <script>
